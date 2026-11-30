@@ -1,0 +1,25 @@
+flowchart TB
+    user["Engineer / BSA / QA"] --> ui["Angular command center\nDraggable workspace"]
+    ui --> api["FastAPI public gateway\nVersioned /api/v1 routes"]
+    api --> arch["Architecture drafts\nHuman-reviewed documents"]
+    api --> qa["QA investigations\nEvidence-first"]
+    api --> rag["Knowledge service\nBM25 + opt-in embeddings"]
+    api --> workflow["Original LangGraph developer workflow\nApproval checkpoints"]
+    arch --> export["DOCX / PDF / XLSX / CSV\nReal downloadable artifacts"]
+    arch -->|Explicit approval| jira["Jira connector"]
+    qa -->|Optional exact problem lookup| dynatrace["Dynatrace"]
+    qa -->|Source access check| github["GitHub connector"]
+    rag -->|Authorized ingestion| jira
+    workflow --> copilot["Copilot SDK"]
+    workflow --> github
+    workflow --> sonar["Existing CI / Sonar"]
+    arch --> files["Local JSON and artifact storage"]
+    qa --> files
+    rag --> files
+    workflow --> sqlite["Embedded local SQLite checkpoints\nNo DB server"]
+    ui --> settings["Browser layout settings"]
+
+    classDef core fill:#172b45,stroke:#608ee8,color:#ffffff;
+    classDef reviewed fill:#eaf7ee,stroke:#35a76c,color:#1d5535;
+    class api,workflow,rag,arch,qa core;
+    class export,files reviewed;

@@ -1,0 +1,29 @@
+<div class="im-wrap">
+  <div class="im-head"><div><span class="im-kicker">SECURE WORKSPACE CONFIGURATION</span><h3>Integration manager</h3><p>Connect your tools here. Credentials stay on your local backend, never in browser storage.</p></div><span class="im-count">{{configuredCount}} / {{services.length}} credential sets present</span></div>
+  <div class="im-layout">
+    <nav class="im-list" aria-label="Integration services">
+      <button *ngFor="let svc of services" [class.active]="selected===svc.id" (click)="pick(svc.id)">
+        <span class="im-symbol">{{svc.symbol}}</span><span class="im-label"><b>{{svc.title}}</b><small>{{svc.description}}</small></span><span class="im-chevron">›</span>
+      </button>
+    </nav>
+    <section class="im-editor">
+      <div class="im-service-head"><div class="im-symbol im-large">{{current.symbol}}</div><div><span class="im-kicker">CONFIGURE CONNECTOR</span><h4>{{current.title}}</h4><p>{{current.description}}</p></div></div>
+      <div class="im-warning" *ngIf="mockMode">This page started in demo mode. Change Execution mode to false, save, then reload the page before testing live connectors.</div>
+      <div class="im-fields">
+        <label *ngFor="let field of current.fields"><span>{{field.label}}</span>
+          <select *ngIf="field.type==='select'" [(ngModel)]="publicValues[field.key]"><option value="">Use default</option><option *ngFor="let option of field.options" [value]="option">{{option}}</option></select>
+          <input *ngIf="field.type!=='select'" [(ngModel)]="publicValues[field.key]" [placeholder]="field.placeholder || 'Optional'" autocomplete="off" spellcheck="false">
+        </label>
+        <label class="im-secret" *ngFor="let field of current.secrets"><span>{{field.label}} <small *ngIf="isConfigured(field.key)">● Stored securely</small></span>
+          <input type="password" [(ngModel)]="pendingSecrets[field.key]" placeholder="Enter new token to replace existing (leave blank to keep)" autocomplete="new-password" spellcheck="false">
+          <button type="button" *ngIf="isConfigured(field.key)" class="im-remove" (click)="markClear(field.key)">Clear saved credential</button>
+        </label>
+      </div>
+      <div class="im-feedback" *ngIf="error" role="alert">{{error}}</div>
+      <div class="im-success" *ngIf="message" role="status">{{message}}</div>
+      <div class="im-test" *ngIf="testResult" [class.ok]="testResult.verified"><strong>{{testResult.status}}</strong> {{testResult.message || (testResult.verified ? 'Live authentication succeeded.' : 'Connection was not verified.') }}<span *ngIf="testResult.identity"> • {{testResult.identity}}</span></div>
+      <div class="im-actions"><button class="im-outline" (click)="test()" [disabled]="busy">{{busy ? 'Checking…' : 'Test connection'}}</button><button class="im-primary" (click)="save()" [disabled]="busy">{{busy ? 'Saving…' : 'Save configuration'}} ↗</button></div>
+    </section>
+  </div>
+  <p class="im-foot">For production, migrate to enterprise secret management and identity. Local key-file fallback is suitable only for an approved development workstation. Access is still restricted by the remote services' permissions.</p>
+</div>
