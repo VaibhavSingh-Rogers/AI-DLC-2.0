@@ -681,6 +681,10 @@ export class AppComponent implements OnInit, OnDestroy {
       if (Date.now() - this.usageLoadedAt > 30000) void this.loadCopilotUsage();
       if (['completed', 'failed', 'rejected', 'cancelled'].includes(run.phase)) {
         this.stopPolling();
+        // The events request may have been served before the final stage events were stored.
+        const tail = await firstValueFrom(this.http.get<any>(this.url(`/api/workflows/${run.run_id}/events`), {
+          headers: this.headers(), params: new HttpParams().set('after', String(this.events.at(-1)?.id || 0)) }));
+        this.events = [...this.events, ...(tail.events || [])];
         void this.loadCopilotUsage();
         void this.loadRuns();
       }
@@ -696,10 +700,14 @@ export class AppComponent implements OnInit, OnDestroy {
     const started = [...records].reverse().find((event: any) => event.event === 'started');
     const completed = [...records].reverse().find((event: any) => event.event === 'completed');
     if (started && (!completed || started.id > completed.id)) {
-      return this.run.phase === 'failed' ? 'failed' : this.run.phase === 'cancelled' ? 'cancelled' : 'running';
+      return this.run.phase === 'failed' ? 'failed' : this.run.phase === 'cancelled' ? 'cancelled' :
+        this.run.phase === 'completed' ? 'complete' : 'running';
     }
     if (completed) return ['failed', 'tests_failed', 'quality_failed'].includes(completed.status) ? 'failed' : 'complete';
     if (this.run.phase === 'failed' && stageId === 'quality' && this.run.state.quality_result?.passed === false) return 'failed';
+    // Recovered runs finish outside the graph and emit no stage events for the final steps.
+    if (this.run.phase === 'completed' && ['summary', 'final_decision', 'finish'].includes(stageId) &&
+        (this.run.state?.completion_summary || ['completed_with_pr', 'completed_without_pr'].includes(this.run.state?.status))) return 'complete';
     return 'queued';
   }
 
