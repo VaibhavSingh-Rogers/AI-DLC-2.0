@@ -132,6 +132,7 @@ export class AppComponent implements OnInit, OnDestroy {
   ticketsCollapsed = sessionStorage.getItem('ai-dlc-tickets-collapsed') === '1';
   runsCollapsed = sessionStorage.getItem('ai-dlc-runs-collapsed') === '1';
   approvalLoading = false;
+  private submittedApprovalKey = '';
   finalAction: 'skip_pr' | 'create_pr' = 'skip_pr';
   finalTargetBranch = '';
   finalTargetBranches: any[] = [];
@@ -556,6 +557,15 @@ export class AppComponent implements OnInit, OnDestroy {
       (e.event === 'agent_reply' || e.event === 'agent_activity' || e.event === 'steered')).slice(-18);
   }
 
+  get approvalInFlight(): boolean {
+    return this.approvalLoading || this.revisionBusy || (!!this.submittedApprovalKey && this.submittedApprovalKey === this.approvalKey(this.run));
+  }
+
+  private approvalKey(run: any): string {
+    const pending = run?.pending_approval;
+    return pending && run.phase === 'awaiting_approval' ? `${run.run_id}:${pending.type}:${pending.change_digest || ''}` : '';
+  }
+
   get canSteer(): boolean { return this.run?.phase === 'running' && !!this.run?.agent_busy; }
 
   async steerAgent(): Promise<void> {
@@ -613,15 +623,17 @@ export class AppComponent implements OnInit, OnDestroy {
     if (!['architecture_approval', 'code_approval'].includes(this.run.pending_approval.type)) return;
     this.revisionBusy = true;
     this.requestError = '';
+    const key = this.approvalKey(this.run);
     try {
       await firstValueFrom(this.http.post(this.url(`/api/workflows/${this.run.run_id}/approval`), {
         approved: false, approval_type: this.run.pending_approval.type,
         action: 'revise', comment: this.approvalComment.trim(),
         approver: this.approver.trim() || 'Reviewer'
       }, { headers: this.headers() }));
+      this.submittedApprovalKey = key;
       this.approvalComment = '';
       await this.refreshRun();
-    } catch (error) { this.requestError = this.errorMessage(error); }
+    } catch (error) { this.submittedApprovalKey = ''; this.requestError = this.errorMessage(error); }
     finally { this.revisionBusy = false; }
   }
 
@@ -634,6 +646,7 @@ export class AppComponent implements OnInit, OnDestroy {
     }
     this.approvalLoading = true;
     this.requestError = '';
+    const key = this.approvalKey(this.run);
     try {
       await firstValueFrom(this.http.post(this.url(`/api/workflows/${this.run.run_id}/approval`), {
         approved, approval_type: this.run.pending_approval.type, comment: this.approvalComment, approver: this.approver.trim() || 'Reviewer',
@@ -642,9 +655,11 @@ export class AppComponent implements OnInit, OnDestroy {
           { action: this.finalAction, target_branch: this.finalAction === 'create_pr' ? this.finalTargetBranch : null } : {})
       }, { headers: this.headers() }));
       sessionStorage.setItem('ai-dlc-approver', this.approver.trim() || 'Reviewer');
+      this.submittedApprovalKey = key;
       this.approvalComment = '';
+      this.startPolling();
       await this.refreshRun();
-    } catch (error) { this.requestError = this.errorMessage(error); }
+    } catch (error) { this.submittedApprovalKey = ''; this.requestError = this.errorMessage(error); }
     finally { this.approvalLoading = false; }
   }
 
@@ -658,6 +673,8 @@ export class AppComponent implements OnInit, OnDestroy {
         firstValueFrom(this.http.get<any>(this.url(`/api/workflows/${this.run.run_id}/diff`), { headers: this.headers() }))
       ]);
       this.run = run;
+      // A stale poll can still show the checkpoint just submitted; keep loading until the backend moves on.
+      if (this.submittedApprovalKey && this.submittedApprovalKey !== this.approvalKey(run)) this.submittedApprovalKey = '';
       // Chat is checkpoint-gated; do not send messages while the editing agent works.
       if (['awaiting_approval', 'completed', 'failed', 'rejected'].includes(run.phase)) {
         await this.refreshChat();
