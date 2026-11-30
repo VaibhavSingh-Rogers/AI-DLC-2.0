@@ -26,6 +26,7 @@ interface BuildProgress {
 export class AppComponent implements OnInit, OnDestroy {
   activeModule: WorkspaceModule = 'overview';
   floatingWorkbench = false;
+  expandedSection: 'architecture' | 'quality' | null = null;
   readonly sideNavigation: {id:WorkspaceModule;label:string;icon:string;group:string}[] = [
     {id:'overview',label:'Overview',icon:'◫',group:'workspace'},
     {id:'architecture',label:'Architecture',icon:'◇',group:'workspace'},

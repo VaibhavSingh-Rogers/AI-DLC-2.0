@@ -18,7 +18,14 @@
 	-webkit-font-smoothing: antialiased;
 }
 
-* { box-sizing: border-box; }
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #c3c8dc transparent; }
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: #c3c8dc; border-radius: 999px; }
+*::-webkit-scrollbar-thumb:hover { background: #9fa6c6; }
+*::-webkit-scrollbar-corner { background: transparent; }
+[data-ai-dlc-theme='dark'] * { scrollbar-color: #4a5075 transparent; }
+[data-ai-dlc-theme='dark'] *::-webkit-scrollbar-thumb { background: #4a5075; }
 html, body { min-height: 100%; margin: 0; }
 body { min-width: 360px; background: var(--paper); }
 button, input, select, textarea { font: inherit; }
