@@ -315,7 +315,7 @@ details > .activity-event span { color: #5f6e65; font-size: 9px; line-height: 1.
 .quality-panel > .summary-intro, .quality-panel > .manual-note,
 .quality-panel > .panel-scroll > .summary-intro, .quality-panel > .panel-scroll > .manual-note { margin: 0; padding: 8px 14px; }
 
-.pinned-panel { display: flex; flex-direction: column; height: 420px; }
+.pinned-panel { display: flex; flex-direction: column; max-height: 420px; }
 .pinned-panel > .panel-heading { flex: none; }
 .panel-scroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 .panel-heading-actions { display: flex; align-items: center; gap: 8px; }
