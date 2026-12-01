@@ -5,7 +5,6 @@
       <h1>{{ title }}<span class="intro-glow">.</span></h1>
       <p>{{ subtitle }}</p>
     </div>
-    <div class="intro-meta"><span class="meta-dot"></span> {{ mockMode ? 'DEMO MODE' : 'LOCAL WORKSPACE' }} <span class="intro-divider"></span> v2.0</div>
   </div>
 
   <div *ngIf="error" class="hub-alert error" role="alert"><span>!</span><div><strong>Could not complete the action</strong><p>{{ error }}</p></div><button (click)="error=''" aria-label="Dismiss error">×</button></div>
