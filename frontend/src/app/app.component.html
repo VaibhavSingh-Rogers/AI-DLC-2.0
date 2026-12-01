@@ -16,10 +16,6 @@
               class="v2-nav-icon">{{entry.icon}}</span>{{entry.label}}</button></ng-container></nav>
       <div class="v2-sidebar-spacer"></div>
       <div class="v2-sidebar-bottom">
-        <div class="v2-environment"><span class="v2-live-point"></span>
-          <div><strong>{{mockMode?'DEMO ENVIRONMENT':'LOCAL DEVELOPMENT'}}</strong><small>{{mockMode?'Sample
-              integrations are active':'Authorized integrations only'}}</small></div>
-        </div>
         <div class="v2-user-chip"><span class="v2-user-avatar">{{approver ?
             approver.slice(0,1).toUpperCase():'V'}}</span>
           <div><strong>{{approver || 'Local engineer'}}</strong><small>All modules enabled</small></div>
