@@ -152,7 +152,7 @@ h1, h2, h3, p { margin-top: 0; }
 .run-meta span { display: grid; gap: 5px; min-width: 0; }
 .run-meta small { color: #7a8580; font-size: 8px; font-weight: 700; letter-spacing: .1em; }
 .run-meta strong { overflow: hidden; color: #33423a; font-family: inherit; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.run-layout { display: grid; grid-template-columns: minmax(230px, .72fr) minmax(0, 1.55fr); gap: 25px; align-items: start; }
+.run-layout { display: grid; grid-template-columns: minmax(300px, .90fr) minmax(0, 1.55fr); gap: 25px; align-items: start; }
 .timeline-panel { position: sticky; top: 15px; min-width: 0; }
 .panel-heading { min-height: 36px; }
 .stage-count { color: #6b7971; font-family: inherit; font-size: 10px; }
@@ -237,7 +237,7 @@ details > .activity-event span { color: #5f6e65; font-size: 9px; line-height: 1.
 @media (max-width: 1050px) {
 	.workspace { grid-template-columns: 250px minmax(0, 1fr); }
 	.workspace.rail-collapsed { grid-template-columns: 48px minmax(0, 1fr); }
-	.run-layout { grid-template-columns: minmax(190px, .65fr) minmax(0, 1.35fr); gap: 16px; }
+	.run-layout { grid-template-columns: minmax(220px, .75fr) minmax(0, 1.35fr); gap: 16px; }
 	.run-actions { gap: 8px; }
 	.run-status { width: 100%; justify-content: end; }
 }
