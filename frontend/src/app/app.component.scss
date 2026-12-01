@@ -348,7 +348,9 @@ details > .activity-event span { color: #5f6e65; font-size: 9px; line-height: 1.
 :host { font-family:Inter,"Aptos","Segoe UI",sans-serif; color:#222a45; }
 .shell { background:#f7f8fc; }
 .v2-application-layout { display:flex; min-height:100vh; background:#f7f8fc; }
-.v2-primary-sidebar { position:sticky;top:0;flex:0 0 238px;height:100vh;display:flex;flex-direction:column;background:linear-gradient(175deg,#171b36 0%,#1d2242 60%,#171c36 100%);color:#dbe1ff;box-shadow:8px 0 36px #171c3a0b;z-index:10;padding:26px 14px 16px; }
+.v2-primary-sidebar { position:sticky;top:0;flex:0 0 238px;height:100vh;display:flex;flex-direction:column;background:linear-gradient(175deg,#171b36 0%,#1d2242 60%,#171c36 100%);color:#dbe1ff;box-shadow:8px 0 36px #171c3a0b;z-index:10;padding:26px 14px 16px;overflow-x:hidden;overflow-y:auto;scrollbar-color:#3d4470 transparent; }
+.v2-primary-sidebar::-webkit-scrollbar-thumb { background:#3d4470; }
+.v2-primary-sidebar::-webkit-scrollbar-thumb:hover { background:#555d8f; }
 .v2-brand { border:0;color:white;background:none;display:flex;align-items:center;text-align:left;gap:12px;padding:2px 7px 30px;width:100%; }
 .v2-brand-icon { position:relative;display:grid;place-items:center;width:41px;height:41px;background:linear-gradient(135deg,#9f8dff,#6354d2);border-radius:12px;color:#fff;font-size:24px;font-weight:850;letter-spacing:-.05em;box-shadow:0 8px 24px #0f0d4c77; }
 .v2-brand-icon span { position:absolute;right:-3px;top:-4px;background:#202345;border-radius:50%;font-size:12px;width:17px;height:17px;display:grid;place-items:center;color:#d2c9ff; }
