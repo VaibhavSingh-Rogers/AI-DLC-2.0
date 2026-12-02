@@ -1,19 +1,21 @@
 <div class="shell">
   <div class="v2-application-layout" [class.is-logged-out]="!connected">
-    <aside class="v2-primary-sidebar" *ngIf="connected">
+    <div class="v2-sidebar-gutter" *ngIf="connected" [class.wide]="sidebarOpen"></div>
+    <aside class="v2-primary-sidebar" *ngIf="connected" [class.collapsed]="!sidebarOpen"
+      (mouseenter)="onSidebarEnter()" (mouseleave)="onSidebarLeave()">
       <button class="v2-brand" (click)="navigate('overview')"><span class="v2-brand-icon">A<span>✳</span></span><span
           class="v2-brand-copy"><strong>AI DLC</strong><small>ENGINEERING INTELLIGENCE</small></span></button>
       <div class="v2-side-label">WORKSPACE</div>
       <nav class="v2-primary-nav" aria-label="Primary workspace navigation"><ng-container
           *ngFor="let entry of sideNavigation"><button *ngIf="entry.group==='workspace'"
             [class.active]="activeModule===entry.id" (click)="navigate(entry.id)"><span
-              class="v2-nav-icon">{{entry.icon}}</span>{{entry.label}}<span class="v2-active-marker"
+              class="v2-nav-icon">{{entry.icon}}</span><span class="v2-nav-label">{{entry.label}}</span><span class="v2-active-marker"
               *ngIf="activeModule===entry.id"></span></button></ng-container></nav>
-      <div class="v2-side-label secondary-nav-label">MANAGEMENT</div>
+      <div class="v2-side-label secondary-nav-label">MANAGE</div>
       <nav class="v2-primary-nav" aria-label="Management navigation"><ng-container
           *ngFor="let entry of sideNavigation"><button *ngIf="entry.group==='manage'"
             [class.active]="activeModule===entry.id" (click)="navigate(entry.id)"><span
-              class="v2-nav-icon">{{entry.icon}}</span>{{entry.label}}</button></ng-container></nav>
+              class="v2-nav-icon">{{entry.icon}}</span><span class="v2-nav-label">{{entry.label}}</span></button></ng-container></nav>
       <div class="v2-sidebar-spacer"></div>
       <div class="v2-sidebar-bottom">
         <div class="v2-user-chip"><span class="v2-user-avatar">{{approver ?

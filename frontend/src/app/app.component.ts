@@ -152,7 +152,23 @@ export class AppComponent implements OnInit, OnDestroy {
     if (this.apiToken) void this.connect(issue || undefined);
   }
 
-  ngOnDestroy(): void { this.stopPolling(); this.stopUsagePolling(); }
+  sidebarOpen = true;
+  private sidebarHover = false;
+  private sidebarTimer: number | null = null;
+  sidebarIntroDone = false;
+
+  private startSidebarTimer(): void {
+    if (this.sidebarTimer !== null) return;
+    this.sidebarTimer = window.setTimeout(() => { this.sidebarIntroDone = true; if (!this.sidebarHover) this.sidebarOpen = false; }, 5000);
+  }
+  private resetSidebar(): void {
+    if (this.sidebarTimer !== null) window.clearTimeout(this.sidebarTimer);
+    this.sidebarTimer = null; this.sidebarHover = false; this.sidebarIntroDone = false; this.sidebarOpen = true;
+  }
+  onSidebarEnter(): void { this.sidebarHover = true; this.sidebarOpen = true; }
+  onSidebarLeave(): void { this.sidebarHover = false; if (this.sidebarIntroDone) this.sidebarOpen = false; }
+
+  ngOnDestroy(): void { this.stopPolling(); this.stopUsagePolling(); this.resetSidebar(); }
 
   get filteredTickets(): any[] {
     const query = this.ticketFilter.trim().toLowerCase();
@@ -238,6 +254,7 @@ export class AppComponent implements OnInit, OnDestroy {
       const health = await firstValueFrom(this.http.get<any>(this.url('/health'), { headers: this.headers() }));
       this.mockMode = !!health.mock_mode;
       this.connected = true;
+      this.startSidebarTimer();
       sessionStorage.setItem('ai-dlc-api-url', this.apiUrl);
       sessionStorage.setItem('ai-dlc-api-token', this.apiToken);
       const [, repositories, stackResult] = await Promise.all([
@@ -741,7 +758,7 @@ export class AppComponent implements OnInit, OnDestroy {
   toggleTicketRail(): void { this.ticketRailCollapsed = !this.ticketRailCollapsed; sessionStorage.setItem('ai-dlc-rail-collapsed', this.ticketRailCollapsed ? '1' : '0'); }
   toggleTickets(): void { this.ticketsCollapsed = !this.ticketsCollapsed; sessionStorage.setItem('ai-dlc-tickets-collapsed', this.ticketsCollapsed ? '1' : '0'); }
   toggleRuns(): void { this.runsCollapsed = !this.runsCollapsed; sessionStorage.setItem('ai-dlc-runs-collapsed', this.runsCollapsed ? '1' : '0'); }
-  clearSession(): void { this.activeModule = 'overview'; this.floatingWorkbench=false; this.stopPolling(); this.stopUsagePolling(); this.copilotUsage = null; sessionStorage.removeItem('ai-dlc-api-token'); this.apiToken = ''; this.connected = false; this.tickets = []; this.repositories = []; this.run = null; this.chatMessages = []; }
+  clearSession(): void { this.resetSidebar(); this.activeModule = 'overview'; this.floatingWorkbench=false; this.stopPolling(); this.stopUsagePolling(); this.copilotUsage = null; sessionStorage.removeItem('ai-dlc-api-token'); this.apiToken = ''; this.connected = false; this.tickets = []; this.repositories = []; this.run = null; this.chatMessages = []; }
   openPullRequest(): void { if (this.run?.state.pr_url) window.open(this.run.state.pr_url, '_blank', 'noopener,noreferrer'); }
   isApproval(type: string): boolean { return this.run?.pending_approval?.type === type; }
   private startPolling(): void { this.stopPolling(); this.pollHandle = window.setInterval(() => void this.refreshRun(), 1600); }
