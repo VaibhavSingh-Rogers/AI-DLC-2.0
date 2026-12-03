@@ -29,8 +29,11 @@
         <div class="v2-topbar-crumb"><span>AI DLC</span><b> / </b><strong>{{activeModule === 'qa' ? 'QA Intelligence' :
             activeModule === 'knowledge' ? 'Ask Rogers' : (activeModule | titlecase)}}</strong></div>
         <div class="topbar-right"><button type="button" class="v2-topbar-usage" *ngIf="connected && copilotUsage"
-            (click)="navigate('usage')">◷ <strong>{{copilotUsage.workflow_totals?.input_tokens == null ? 'N/A' :
-              (copilotUsage.workflow_totals.input_tokens | number)}}</strong> tokens</button><span class="connection"
+            (click)="navigate('usage')" title="GitHub Copilot premium requests used this month">◷ <ng-container
+              *ngIf="premiumQuota; else noQuota"><strong>{{premiumQuota.used_requests | number:'1.0-1'}}</strong>{{premiumQuota.is_unlimited_entitlement
+              ? ' credits (unlimited)' : ' / ' + (premiumQuota.entitlement_requests | number) + ' credits'}}<strong
+              *ngIf="premiumUsedPercent != null"> · {{premiumUsedPercent | number:'1.0-1'}}%</strong></ng-container><ng-template
+              #noQuota>Copilot usage <strong>N/A</strong></ng-template></button><span class="connection"
             [class.online]="connected"><i></i>{{connected?'API connected':'Not connected'}}</span><button
             class="text-button" *ngIf="connected" (click)="clearSession()">Sign out</button><span
             class="avatar">{{approver ? approver.slice(0,1).toUpperCase() : 'D'}}</span></div>

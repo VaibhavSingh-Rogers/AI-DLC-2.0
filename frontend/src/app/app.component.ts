@@ -292,6 +292,13 @@ export class AppComponent implements OnInit, OnDestroy {
 
   get premiumQuota(): any { return this.copilotUsage?.quota?.premium_interactions || null; }
 
+  get premiumUsedPercent(): number | null {
+    const q = this.premiumQuota;
+    if (!q || q.is_unlimited_entitlement) return null;
+    if (q.remaining_percentage != null) return Math.max(0, 100 - Number(q.remaining_percentage));
+    return q.entitlement_requests ? (Number(q.used_requests) / Number(q.entitlement_requests)) * 100 : null;
+  }
+
   usageAgents(usage: any): any[] {
     return Object.entries(usage?.by_agent || {}).map(([name, value]: [string, any]) => ({ name, ...value }));
   }
